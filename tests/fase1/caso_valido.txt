@@ -1,0 +1,28 @@
+anotar: Primer programa de PupusaCode
+
+comal {
+
+    queso cantidad = 3;
+    loroco precio = 1.25;
+    ayote cliente = "USO";
+    frijol disponible = verdadero;
+
+    probar (cantidad >= 3 && disponible == verdadero) {
+
+        loroco total = cantidad * precio;
+
+        servir("Pedido aceptado");
+        servir(total);
+
+    } sino {
+
+        servir("Pedido rechazado");
+    }
+
+    queso contador = 0;
+
+    cocinar (contador < cantidad) {
+        servir(contador);
+        contador++;
+    }
+}

@@ -1,0 +1,66 @@
+=== ANÁLISIS LÉXICO ===
+Tokens reconocidos: 40
+Errores léxicos: 0
+
+=== ANÁLISIS SINTÁCTICO ===
+Errores sintácticos: 0
+Análisis sintáctico completado sin errores.
+
+=== ANÁLISIS SEMÁNTICO ===
+Análisis semántico completado sin errores.
+
+=== TABLA DE SÍMBOLOS ===
+Nombre  | Categoría | Tipo          | Ámbito  | Línea
+--------+-----------+---------------+---------+-------
+dividir | funcion   | int(int, int) | global  | 1
+a       | parametro | int           | dividir | 1
+b       | parametro | int           | dividir | 1
+main    | funcion   | void()        | global  | 2
+Errores semánticos: 0
+
+=== CÓDIGO INTERMEDIO (TRES DIRECCIONES) ===
+   0: call main, 0
+   1: halt
+   2: func dividir(a, b):
+   3:     t1 = a
+   4:     t2 = t1 / b
+   5:     return t2
+   6: end_func
+   7: func main():
+   8:     param "Antes de dividir"
+   9:     call imprimir, 1
+  10:     param 10
+  11:     param 0
+  12:     t3 = call dividir, 2
+  13:     param t3
+  14:     call imprimir, 1
+  15:     param "Esto ya no se imprime"
+  16:     call imprimir, 1
+  17: end_func
+
+=== CUÁDRUPLOS ===
+#  | op       | arg1                    | arg2 | resultado
+---+----------+-------------------------+------+----------
+0  | call     | main                    | 0    |
+1  | halt     |                         |      |
+2  | func     | dividir                 | a, b |
+3  | =        | a                       |      | t1
+4  | /        | t1                      | b    | t2
+5  | return   | t2                      |      |
+6  | end_func |                         |      |
+7  | func     | main                    |      |
+8  | param    | "Antes de dividir"      |      |
+9  | call     | imprimir                | 1    |
+10 | param    | 10                      |      |
+11 | param    | 0                       |      |
+12 | call     | dividir                 | 2    | t3
+13 | param    | t3                      |      |
+14 | call     | imprimir                | 1    |
+15 | param    | "Esto ya no se imprime" |      |
+16 | call     | imprimir                | 1    |
+17 | end_func |                         |      |
+
+=== CÓDIGO MIPS ===
+Ensamblador generado: tests/caso_error_division.asm (204 líneas)
+Para ejecutarlo: java -jar Mars4_5.jar nc "tests/caso_error_division.asm"
+Resultado: COMPILACIÓN EXITOSA

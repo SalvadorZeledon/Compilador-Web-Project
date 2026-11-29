@@ -1,0 +1,104 @@
+=== ANÁLISIS LÉXICO ===
+Tokens reconocidos: 59
+Errores léxicos: 0
+
+=== ANÁLISIS SINTÁCTICO ===
+Errores sintácticos: 0
+Análisis sintáctico completado sin errores.
+
+=== ANÁLISIS SEMÁNTICO ===
+Análisis semántico completado sin errores.
+
+=== TABLA DE SÍMBOLOS ===
+Nombre    | Categoría | Tipo     | Ámbito               | Línea
+----------+-----------+----------+----------------------+-------
+factorial | funcion   | int(int) | global               | 1
+n         | parametro | int      | factorial            | 1
+main      | funcion   | void()   | global               | 5
+i         | variable  | int      | main > voltear L6 #1 | 6
+Errores semánticos: 0
+
+=== CÓDIGO INTERMEDIO (TRES DIRECCIONES) ===
+   0: call main, 0
+   1: halt
+   2: func factorial(n):
+   3:     t1 = n
+   4:     t2 = t1 <= 1
+   5:     if_false t2 goto L1
+   6:     return 1
+   7: L1:
+   8:     t3 = n
+   9:     t4 = n
+  10:     t5 = t4 - 1
+  11:     param t5
+  12:     t6 = call factorial, 1
+  13:     t7 = t3 * t6
+  14:     return t7
+  15: end_func
+  16: func main():
+  17:     i = 1
+  18: L2:
+  19:     t8 = i
+  20:     t9 = t8 <= 5
+  21:     if_false t9 goto L4
+  22:     t10 = i
+  23:     t11 = i
+  24:     param t11
+  25:     t12 = call factorial, 1
+  26:     param "Factorial de"
+  27:     param t10
+  28:     param t12
+  29:     call imprimir, 3
+  30: L3:
+  31:     t13 = i
+  32:     t14 = t13 + 1
+  33:     i = t14
+  34:     goto L2
+  35: L4:
+  36: end_func
+
+=== CUÁDRUPLOS ===
+#  | op       | arg1           | arg2 | resultado
+---+----------+----------------+------+----------
+0  | call     | main           | 0    |
+1  | halt     |                |      |
+2  | func     | factorial      | n    |
+3  | =        | n              |      | t1
+4  | <=       | t1             | 1    | t2
+5  | if_false | t2             |      | L1
+6  | return   | 1              |      |
+7  | label    |                |      | L1
+8  | =        | n              |      | t3
+9  | =        | n              |      | t4
+10 | -        | t4             | 1    | t5
+11 | param    | t5             |      |
+12 | call     | factorial      | 1    | t6
+13 | *        | t3             | t6   | t7
+14 | return   | t7             |      |
+15 | end_func |                |      |
+16 | func     | main           |      |
+17 | =        | 1              |      | i
+18 | label    |                |      | L2
+19 | =        | i              |      | t8
+20 | <=       | t8             | 5    | t9
+21 | if_false | t9             |      | L4
+22 | =        | i              |      | t10
+23 | =        | i              |      | t11
+24 | param    | t11            |      |
+25 | call     | factorial      | 1    | t12
+26 | param    | "Factorial de" |      |
+27 | param    | t10            |      |
+28 | param    | t12            |      |
+29 | call     | imprimir       | 3    |
+30 | label    |                |      | L3
+31 | =        | i              |      | t13
+32 | +        | t13            | 1    | t14
+33 | =        | t14            |      | i
+34 | goto     |                |      | L2
+35 | label    |                |      | L4
+36 | end_func |                |      |
+
+=== CÓDIGO MIPS ===
+Ensamblador generado: tests/caso_recursion.asm (264 líneas)
+Para ejecutarlo: java -jar Mars4_5.jar nc "tests/caso_recursion.asm"
+Resultado: COMPILACIÓN EXITOSA

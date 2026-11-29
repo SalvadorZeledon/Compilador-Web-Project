@@ -1,0 +1,3 @@
+# PupusaCode - Fase 1
+# No requiere dependencias externas.
+# Todo el analizador léxico utiliza la biblioteca estándar de Python.

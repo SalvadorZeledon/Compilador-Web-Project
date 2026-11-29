@@ -1,0 +1,36 @@
+=== ANÁLISIS LÉXICO ===
+Tokens reconocidos: 115
+Errores léxicos: 0
+
+=== ANÁLISIS SINTÁCTICO ===
+Errores sintácticos: 0
+Análisis sintáctico completado sin errores.
+
+=== ANÁLISIS SEMÁNTICO ===
+[ERROR SEMÁNTICO] La función 'saludar' es de tipo void y no puede retornar un valor en Posición: [Línea 3, Col 31]
+[ERROR SEMÁNTICO] La función 'incompleta' debe retornar un valor de tipo 'int' en Posición: [Línea 4, Col 29]
+[ERROR SEMÁNTICO] 'x' ya declarado en este ámbito (Línea 6) en Posición: [Línea 7, Col 11]
+[ERROR SEMÁNTICO] Variable 'noDeclarada' no declarada en Posición: [Línea 10, Col 9]
+[ERROR SEMÁNTICO] Tipos incompatibles: no se puede asignar 'float' a 'x' de tipo 'int' en Posición: [Línea 11, Col 5]
+[ERROR SEMÁNTICO] Operador '-' no aplicable entre 'string' y 'string' en Posición: [Línea 12, Col 19]
+[ERROR SEMÁNTICO] La función 'duplicar' espera 1 argumento(s) pero recibió 2 en Posición: [Línea 13, Col 5]
+[ERROR SEMÁNTICO] Argumento 1 de 'duplicar': se esperaba 'int', se recibió 'string' en Posición: [Línea 14, Col 14]
+[ERROR SEMÁNTICO] La función 'saludar' es de tipo void y no puede usarse en una expresión en Posición: [Línea 15, Col 9]
+[ERROR SEMÁNTICO] La condición de 'if' debe ser numérica, se encontró 'string' en Posición: [Línea 16, Col 13]
+[ERROR SEMÁNTICO] Función 'inexistente' no declarada en Posición: [Línea 17, Col 5]
+[ERROR SEMÁNTICO] 'x' no es una función en Posición: [Línea 18, Col 5]
+
+=== TABLA DE SÍMBOLOS ===
+Nombre     | Categoría | Tipo     | Ámbito   | Línea
+-----------+-----------+----------+----------+-------
+global     | variable  | int      | global   | 1
+duplicar   | funcion   | int(int) | global   | 2
+n          | parametro | int      | duplicar | 2
+saludar    | funcion   | void()   | global   | 3
+incompleta | funcion   | int()    | global   | 4
+main       | funcion   | void()   | global   | 5
+x          | variable  | int      | main     | 6
+f          | variable  | float    | main     | 8
+texto      | variable  | string   | main     | 9
+Errores semánticos: 12
+Resultado: 12 error(es) encontrados

@@ -1,0 +1,19 @@
+queso global = 1;
+receta queso duplicar(queso n) { entregar n * 2; }
+receta sinrelleno saludar() { entregar 1; }
+receta queso incompleta() { entregar; }
+comal {
+    queso x = 1;
+    queso x = 2;
+    loroco f = 2.5;
+    ayote texto = "Hola";
+    x = noDeclarada + 2;
+    x = f;
+    texto = texto - "x";
+    duplicar(1, 2);
+    duplicar(texto);
+    x = saludar();
+    probar (texto) { servir(x); }
+    inexistente();
+    x(3);
+}

@@ -1,0 +1,34 @@
+=== ANÁLISIS LÉXICO ===
+Tokens reconocidos: 104
+Errores léxicos: 0
+
+=== ANÁLISIS SINTÁCTICO ===
+Errores sintácticos: 0
+Análisis sintáctico completado sin errores.
+
+=== ANÁLISIS SEMÁNTICO ===
+[ERROR SEMÁNTICO] La función 'saludar' es de tipo void y no puede retornar un valor en Posición: [Línea 10, Col 5]
+[ERROR SEMÁNTICO] 'contador' ya declarado en este ámbito (Línea 14) en Posición: [Línea 16, Col 9]
+[ERROR SEMÁNTICO] Variable 'cantidad' no declarada en Posición: [Línea 17, Col 22]
+[ERROR SEMÁNTICO] Tipos incompatibles: no se puede asignar 'string' a 'contador' de tipo 'int' en Posición: [Línea 18, Col 5]
+[ERROR SEMÁNTICO] Operador '-' no aplicable entre 'string' y 'string' en Posición: [Línea 19, Col 21]
+[ERROR SEMÁNTICO] La función 'duplicar' espera 1 argumento(s) pero recibió 2 en Posición: [Línea 20, Col 5]
+[ERROR SEMÁNTICO] La función 'saludar' es de tipo void y no puede usarse en una expresión en Posición: [Línea 21, Col 13]
+[ERROR SEMÁNTICO] La condición de 'if' debe ser numérica, se encontró 'string' en Posición: [Línea 22, Col 9]
+[ERROR SEMÁNTICO] Función 'edad' no declarada en Posición: [Línea 23, Col 5]
+[ERROR SEMÁNTICO] La función 'main' debe retornar un valor de tipo 'int' en Posición: [Línea 24, Col 5]
+
+=== TABLA DE SÍMBOLOS ===
+Nombre   | Categoría | Tipo     | Ámbito   | Línea
+---------+-----------+----------+----------+-------
+contador | variable  | int      | global   | 1
+precio   | variable  | float    | global   | 2
+nombre   | variable  | string   | global   | 3
+duplicar | funcion   | int(int) | global   | 5
+n        | parametro | int      | duplicar | 5
+saludar  | funcion   | void()   | global   | 9
+main     | funcion   | int()    | global   | 13
+contador | variable  | int      | main     | 14
+total    | variable  | float    | main     | 15
+Errores semánticos: 10
+Resultado: 10 error(es) encontrados

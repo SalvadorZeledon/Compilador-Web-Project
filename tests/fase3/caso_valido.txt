@@ -1,0 +1,17 @@
+queso cantidad = 4;
+loroco precio = 2;
+ayote saludo = "Pedido: ";
+receta queso factorial(queso n) {
+    probar (n <= 1) entregar 1;
+    entregar n * factorial(n - 1);
+}
+receta loroco cobrar(loroco valor, queso unidades) {
+    entregar valor * unidades;
+}
+comal {
+    queso cantidad = 3;
+    loroco total = cobrar(precio, cantidad);
+    ayote mensaje = saludo + "total";
+    { queso cantidad = 2; servir(cantidad); }
+    servir(mensaje, total, factorial(cantidad));
+}

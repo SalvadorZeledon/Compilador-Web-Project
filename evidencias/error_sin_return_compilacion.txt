@@ -1,0 +1,59 @@
+=== ANÁLISIS LÉXICO ===
+Tokens reconocidos: 29
+Errores léxicos: 0
+
+=== ANÁLISIS SINTÁCTICO ===
+Errores sintácticos: 0
+Análisis sintáctico completado sin errores.
+
+=== ANÁLISIS SEMÁNTICO ===
+Análisis semántico completado sin errores.
+
+=== TABLA DE SÍMBOLOS ===
+Nombre   | Categoría | Tipo     | Ámbito   | Línea
+---------+-----------+----------+----------+-------
+calcular | funcion   | int(int) | global   | 1
+n        | parametro | int      | calcular | 1
+main     | funcion   | void()   | global   | 4
+Errores semánticos: 0
+
+=== CÓDIGO INTERMEDIO (TRES DIRECCIONES) ===
+   0: call main, 0
+   1: halt
+   2: func calcular(n):
+   3:     t1 = n
+   4:     t2 = t1 > 0
+   5:     if_false t2 goto L1
+   6:     return n
+   7: L1:
+   8: end_func
+   9: func main():
+  10:     param 0
+  11:     t3 = call calcular, 1
+  12:     param t3
+  13:     call imprimir, 1
+  14: end_func
+
+=== CUÁDRUPLOS ===
+#  | op       | arg1     | arg2 | resultado
+---+----------+----------+------+----------
+0  | call     | main     | 0    |
+1  | halt     |          |      |
+2  | func     | calcular | n    |
+3  | =        | n        |      | t1
+4  | >        | t1       | 0    | t2
+5  | if_false | t2       |      | L1
+6  | return   | n        |      |
+7  | label    |          |      | L1
+8  | end_func |          |      |
+9  | func     | main     |      |
+10 | param    | 0        |      |
+11 | call     | calcular | 1    | t3
+12 | param    | t3       |      |
+13 | call     | imprimir | 1    |
+14 | end_func |          |      |
+
+=== CÓDIGO MIPS ===
+Ensamblador generado: tests/defensa/error_sin_return.asm (177 líneas)
+Para ejecutarlo: java -jar Mars4_5.jar nc "tests/defensa/error_sin_return.asm"
+Resultado: COMPILACIÓN EXITOSA

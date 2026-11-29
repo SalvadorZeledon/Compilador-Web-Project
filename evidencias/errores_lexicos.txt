@@ -1,0 +1,27 @@
+=== ANÁLISIS LÉXICO ===
+[TOKEN] Tipo: PR_COMAL             | Lexema: 'comal' | Posición: [Línea 3, Col 1]
+[TOKEN] Tipo: LLAVE_IZQ            | Lexema: '{' | Posición: [Línea 3, Col 7]
+[TOKEN] Tipo: PR_QUESO             | Lexema: 'queso' | Posición: [Línea 5, Col 5]
+[TOKEN] Tipo: ID                   | Lexema: 'cantidad' | Posición: [Línea 5, Col 11]
+[TOKEN] Tipo: OP_ASSIGN            | Lexema: '=' | Posición: [Línea 5, Col 20]
+[TOKEN] Tipo: INT_LITERAL          | Lexema: '3' | Posición: [Línea 5, Col 22]
+[ERROR LÉXICO] Carácter no reconocido '@' en Posición: [Línea 5, Col 23]
+[TOKEN] Tipo: PUNTO_COMA           | Lexema: ';' | Posición: [Línea 5, Col 24]
+[TOKEN] Tipo: PR_SERVIR            | Lexema: 'servir' | Posición: [Línea 7, Col 5]
+[TOKEN] Tipo: PARENTESIS_IZQ       | Lexema: '(' | Posición: [Línea 7, Col 11]
+[ERROR LÉXICO] Cadena de texto sin cerrar '"Esta cadena no cierra);' en Posición: [Línea 7, Col 12]
+[TOKEN] Tipo: PR_LOROCO            | Lexema: 'loroco' | Posición: [Línea 9, Col 5]
+[TOKEN] Tipo: ID                   | Lexema: 'precio' | Posición: [Línea 9, Col 12]
+[TOKEN] Tipo: OP_ASSIGN            | Lexema: '=' | Posición: [Línea 9, Col 19]
+[TOKEN] Tipo: FLOAT_LITERAL        | Lexema: '1.25' | Posición: [Línea 9, Col 21]
+[ERROR LÉXICO] Carácter no reconocido '$' en Posición: [Línea 9, Col 25]
+[TOKEN] Tipo: PUNTO_COMA           | Lexema: ';' | Posición: [Línea 9, Col 26]
+[TOKEN] Tipo: PR_SERVIR            | Lexema: 'servir' | Posición: [Línea 11, Col 5]
+[TOKEN] Tipo: PARENTESIS_IZQ       | Lexema: '(' | Posición: [Línea 11, Col 11]
+[TOKEN] Tipo: STRING_LITERAL       | Lexema: '"El lexer debe continuar"' | Posición: [Línea 11, Col 12]
+[TOKEN] Tipo: PARENTESIS_DER       | Lexema: ')' | Posición: [Línea 11, Col 37]
+[TOKEN] Tipo: PUNTO_COMA           | Lexema: ';' | Posición: [Línea 11, Col 38]
+[TOKEN] Tipo: LLAVE_DER            | Lexema: '}' | Posición: [Línea 13, Col 1]
+Tokens reconocidos: 20
+Errores léxicos: 3
+Análisis sintáctico omitido: corrija primero los errores léxicos.

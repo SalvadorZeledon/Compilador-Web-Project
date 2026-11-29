@@ -1,0 +1,21 @@
+# Entorno virtual de Python
+.venv/
+
+# Archivos generados por Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Cachés de pruebas
+.pytest_cache/
+
+# Visual Studio Code
+.vscode/
+
+# Sistemas operativos
+.DS_Store
+Thumbs.db
+
+# Simulador externo (descarga independiente)
+Mars4_5.jar

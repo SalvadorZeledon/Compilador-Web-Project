@@ -1,0 +1,27 @@
+anotar{ Declaraciones, funciones, llamadas y estructuras de control. }
+queso limite = 5, total;
+receta queso factorial(queso n) {
+    probar (n <= 1) entregar 1;
+    sino entregar n * factorial(n - 1);
+}
+receta sinrelleno informar(queso x) {
+    servir("Resultado:", x);
+    entregar;
+}
+comal {
+    queso a = 2, b, i = 0;
+    loroco decimal = 2.5;
+    ayote nombre = "Pupusa";
+    a = b = (a + 3) * 2;
+    probar (a > limite) {
+        total = factorial(limite);
+    } sino probar (a == 0) total = 0;
+    sino total = 1;
+    cocinar (i < 2) { i++; }
+    voltear (queso j = 0; j < 3; j++) {
+        total = total + j;
+    }
+    informar(total);
+    ;
+    entregar;
+}

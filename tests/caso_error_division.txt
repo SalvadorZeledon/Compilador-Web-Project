@@ -1,0 +1,6 @@
+receta queso dividir(queso a, queso b) { entregar a / b; }
+comal {
+    servir("Antes de dividir");
+    servir(dividir(10, 0));
+    servir("Esto ya no se imprime");
+}

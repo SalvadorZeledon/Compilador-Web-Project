@@ -1,0 +1,70 @@
+test_ambitos_y_no_cascada (test_compilador.TestCompilador.test_ambitos_y_no_cascada) ... ok
+test_argumentos_con_efectos_laterales (test_compilador.TestCompilador.test_argumentos_con_efectos_laterales) ... ok
+test_asignacion_derecha (test_compilador.TestCompilador.test_asignacion_derecha) ... ok
+test_asm_etiquetas_y_rutinas (test_compilador.TestCompilador.test_asm_etiquetas_y_rutinas) ... ok
+test_break_continue_y_for (test_compilador.TestCompilador.test_break_continue_y_for) ... ok
+test_cadena_larga_sin_cerrar (test_compilador.TestCompilador.test_cadena_larga_sin_cerrar) ... ok
+test_cli_bloquea_fases (test_compilador.TestCompilador.test_cli_bloquea_fases) ... ok
+test_colision_temporales_y_ambitos (test_compilador.TestCompilador.test_colision_temporales_y_ambitos) ... ok
+test_comentario_tradicional_sin_cerrar (test_compilador.TestCompilador.test_comentario_tradicional_sin_cerrar) ... ok
+test_comentarios_tradicionales (test_compilador.TestCompilador.test_comentarios_tradicionales) ... ok
+test_cortocircuito (test_compilador.TestCompilador.test_cortocircuito) ... ok
+test_defensa_errores_runtime_generados (test_compilador.TestCompilador.test_defensa_errores_runtime_generados) ... ok
+test_defensa_integral (test_compilador.TestCompilador.test_defensa_integral) ... ok
+test_division_cero_ir (test_compilador.TestCompilador.test_division_cero_ir) ... ok
+test_else_cercano (test_compilador.TestCompilador.test_else_cercano) ... ok
+test_error_en_eof (test_compilador.TestCompilador.test_error_en_eof) ... ok
+test_escape_invalido (test_compilador.TestCompilador.test_escape_invalido) ... ok
+test_limites_entero (test_compilador.TestCompilador.test_limites_entero) ... ok
+test_llamadas_anidadas (test_compilador.TestCompilador.test_llamadas_anidadas) ... ok
+test_modo_panico (test_compilador.TestCompilador.test_modo_panico) ... ok
+test_numeros_malformados (test_compilador.TestCompilador.test_numeros_malformados) ... ok
+test_pedir_generado (test_compilador.TestCompilador.test_pedir_generado) ... ok
+test_precedencia (test_compilador.TestCompilador.test_precedencia) ... ok
+test_profundidad_sin_traceback (test_compilador.TestCompilador.test_profundidad_sin_traceback) ... ok
+test_promedio_ir (test_compilador.TestCompilador.test_promedio_ir) ... ok
+test_promociones_y_cadenas (test_compilador.TestCompilador.test_promociones_y_cadenas) ... ok
+test_recursion_ir (test_compilador.TestCompilador.test_recursion_ir) ... ok
+test_referencia_semantica_diez_errores (test_compilador.TestCompilador.test_referencia_semantica_diez_errores) ... ok
+test_referencia_semantica_valida (test_compilador.TestCompilador.test_referencia_semantica_valida) ... ok
+test_referencias_fase2 (test_compilador.TestCompilador.test_referencias_fase2) ... ok
+test_sin_return_runtime (test_compilador.TestCompilador.test_sin_return_runtime) ... ok
+test_anotar_dentro_de_string_no_es_comentario (test_lexer.TestPupusaCodeLexer.test_anotar_dentro_de_string_no_es_comentario) ... ok
+test_caracter_no_reconocido (test_lexer.TestPupusaCodeLexer.test_caracter_no_reconocido) ... ok
+test_case_sensitive (test_lexer.TestPupusaCodeLexer.test_case_sensitive) ... ok
+test_comentario_multilinea (test_lexer.TestPupusaCodeLexer.test_comentario_multilinea) ... ok
+test_comentario_multilinea_actualiza_linea (test_lexer.TestPupusaCodeLexer.test_comentario_multilinea_actualiza_linea) ... ok
+test_comentario_simple (test_lexer.TestPupusaCodeLexer.test_comentario_simple) ... ok
+test_comentario_sin_cerrar (test_lexer.TestPupusaCodeLexer.test_comentario_sin_cerrar) ... ok
+test_decimales (test_lexer.TestPupusaCodeLexer.test_decimales) ... ok
+test_delimitadores (test_lexer.TestPupusaCodeLexer.test_delimitadores) ... ok
+test_enteros (test_lexer.TestPupusaCodeLexer.test_enteros) ... ok
+test_espacios_se_ignoran (test_lexer.TestPupusaCodeLexer.test_espacios_se_ignoran) ... ok
+test_float_no_se_divide_en_enteros (test_lexer.TestPupusaCodeLexer.test_float_no_se_divide_en_enteros) ... ok
+test_identificador_con_enie_produce_error (test_lexer.TestPupusaCodeLexer.test_identificador_con_enie_produce_error) ... ok
+test_identificadores_validos (test_lexer.TestPupusaCodeLexer.test_identificadores_validos) ... ok
+test_incremento_decremento (test_lexer.TestPupusaCodeLexer.test_incremento_decremento) ... ok
+test_linea_y_columna (test_lexer.TestPupusaCodeLexer.test_linea_y_columna) ... ok
+test_maximal_munch (test_lexer.TestPupusaCodeLexer.test_maximal_munch) ... ok
+test_multiples_errores (test_lexer.TestPupusaCodeLexer.test_multiples_errores) ... ok
+test_operadores_aritmeticos (test_lexer.TestPupusaCodeLexer.test_operadores_aritmeticos) ... ok
+test_operadores_logicos (test_lexer.TestPupusaCodeLexer.test_operadores_logicos) ... ok
+test_operadores_relacionales (test_lexer.TestPupusaCodeLexer.test_operadores_relacionales) ... ok
+test_palabra_reservada_vs_identificador (test_lexer.TestPupusaCodeLexer.test_palabra_reservada_vs_identificador) ... ok
+test_programa_completo (test_lexer.TestPupusaCodeLexer.test_programa_completo) ... ok
+test_string_sin_cerrar (test_lexer.TestPupusaCodeLexer.test_string_sin_cerrar) ... ok
+test_strings_validos (test_lexer.TestPupusaCodeLexer.test_strings_validos) ... ok
+test_todas_las_palabras_reservadas (test_lexer.TestPupusaCodeLexer.test_todas_las_palabras_reservadas) ... ok
+test_defensa_integral (test_mars.TestMARS.test_defensa_integral) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_division_cero (test_mars.TestMARS.test_division_cero) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_entrada_entera (test_mars.TestMARS.test_entrada_entera) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_extras_float_string (test_mars.TestMARS.test_extras_float_string) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_limite_llamadas (test_mars.TestMARS.test_limite_llamadas) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_promedio (test_mars.TestMARS.test_promedio) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_recursion (test_mars.TestMARS.test_recursion) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+test_sin_return (test_mars.TestMARS.test_sin_return) ... skipped 'MARS_JAR no configurado: falta validar en el simulador real'
+
+----------------------------------------------------------------------
+Ran 65 tests in 3.568s
+
+OK (skipped=8)

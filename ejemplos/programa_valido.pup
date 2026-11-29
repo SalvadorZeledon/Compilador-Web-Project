@@ -1,0 +1,15 @@
+anotar{
+    Este archivo demuestra que PupusaCode
+    también puede utilizar la extensión .pup.
+}
+
+comal {
+
+    queso pupusas = 5;
+    loroco precio = 1.25;
+
+    loroco total = pupusas * precio;
+
+    servir("Total del pedido:");
+    servir(total);
+}

@@ -1,0 +1,13 @@
+anotar: Archivo diseñado para probar errores léxicos
+
+comal {
+
+    queso cantidad = 3@;
+
+    servir("Esta cadena no cierra);
+
+    loroco precio = 1.25$;
+
+    servir("El lexer debe continuar");
+
+}

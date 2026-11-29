@@ -1,0 +1,11 @@
+=== ANÁLISIS LÉXICO ===
+Tokens reconocidos: 58
+Errores léxicos: 0
+
+=== ANÁLISIS SINTÁCTICO ===
+[ERROR SINTÁCTICO] Se esperaba ';' pero se encontró 'queso' en Posición: [Línea 3, Col 16]
+[ERROR SINTÁCTICO] Se esperaba ')' pero se encontró ';' en Posición: [Línea 5, Col 18]
+[ERROR SINTÁCTICO] Se esperaba una expresión pero se encontró '*' en Posición: [Línea 6, Col 15]
+[ERROR SINTÁCTICO] 'sino' sin condicional correspondiente en Posición: [Línea 7, Col 5]
+[ERROR SINTÁCTICO] Se esperaba un identificador en declaración pero se encontró '=' en Posición: [Línea 8, Col 11]
+Errores sintácticos: 5

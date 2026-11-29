@@ -1,0 +1,258 @@
+# PupusaCode v0.3
+
+Compilador académico de un lenguaje de programación inspirado en las pupusas salvadoreñas. Implementación propia en Python, sin generadores automáticos ni dependencias externas. El proyecto se basa en las plantillas del catedrático y conserva el analizador léxico original.
+
+**Estado de esta versión:** las cuatro fases están implementadas y se generan archivos MIPS32. Las pruebas de Python y del código intermedio se pueden ejecutar localmente. La ejecución real en MARS y las capturas exigidas deben verificarse antes de declarar cerrada la entrega. Véase `VALIDACION.md`.
+
+## Instalación y uso (Windows / VS Code)
+
+Se recomienda Python 3.11.4, la versión usada en la fase inicial. Desde la raíz del proyecto, en PowerShell:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python --version
+```
+
+En VS Code, seleccionar `.venv\Scripts\python.exe` con **Python: Select Interpreter**. No es necesario instalar paquetes; `requirements.txt` solo documenta esa decisión. Si la activación está bloqueada, puede ejecutarse directamente `.\.venv\Scripts\python.exe main.py tests\caso_valido.txt`.
+
+Compilar el programa (por defecto ejecuta las cuatro fases):
+
+```powershell
+python main.py tests\caso_valido.txt
+python main.py tests\caso_valido.txt --tokens --ast --cuadruplos --asm
+```
+
+| Opción | Función |
+|---|---|
+| `--fase 1` | Solo léxico; imprime los tokens y errores en orden. |
+| `--fase 2` | Léxico y sintáctico; imprime el AST si es válido. |
+| `--fase 3` | También semántico y tabla de símbolos. |
+| `--tokens` | Muestra tokens durante la compilación. |
+| `--ast` | Muestra AST decorado con tipos tras análisis semántico. |
+| `--cuadruplos` | Muestra tabla de cuádruplos además del código de tres direcciones. |
+| `--asm` | Imprime ensamblador además de guardarlo. |
+| `--solo-ir` | En fase 4, termina tras generar código intermedio. |
+| `--salida ruta.asm` | Permite elegir otro archivo de salida; por defecto, junto al fuente. |
+
+Entrada: `.txt` o `.pup`, codificación UTF-8 (se admite BOM). Si dos archivos tienen el mismo nombre base, como `ejemplos/programa_valido.txt` y `.pup`, por defecto compartirán destino `.asm`; usar `--salida` para conservar ambas salidas. No se genera ni actualiza ensamblador si existen errores anteriores; un `.asm` antiguo, si existe, no se elimina automáticamente. Código de salida: `0` éxito, `1` errores de análisis, `2` error de archivo/argumentos.
+
+## Ejemplo de PupusaCode
+
+```text
+anotar: Una receta que calcula el costo de un pedido.
+receta queso cobrar(queso cantidad, queso precio) {
+    entregar cantidad * precio;
+}
+comal {
+    queso total = cobrar(3, 2);
+    probar (total >= 6) servir("Total:", total);
+    sino servir("Pedido pequeño");
+}
+```
+
+La salida esperada al ejecutar el ensamblador es `Total: 6`.
+
+| PupusaCode | Significado | Tipo interno |
+|---|---|---|
+| `queso` | entero de 32 bits | int |
+| `loroco` | decimal de doble precisión | float |
+| `ayote` | cadena | string |
+| `frijol` | alias entero, usado como booleano | int |
+| `sinrelleno` | función sin valor de retorno | void |
+| `verdadero`, `falso` | 1 y 0 | int |
+| `probar`, `sino` | if, else | — |
+| `cocinar`, `voltear` | while, for | — |
+| `receta`, `entregar` | declaración de función, return | — |
+| `comal` | función principal, sin parámetros | void main |
+| `servir` | salida variádica, alias de imprimir | void |
+| `pedir` | entrada a variable numérica existente | — |
+| `sacar`, `seguir` | break, continue | — |
+
+También se reconocen `int`, `float`, `string`, `void`, `if`, `else`, `while`, `for`, `return`, `break`, `continue` y la sintaxis convencional de funciones; `imprimir` es una función predefinida. Son alias de compatibilidad con los casos oficiales, no reemplazos del estilo propio de PupusaCode. `frijol` no es un tipo booleano separado: comparte las reglas de `int` para ajustarse al sistema de tipos oficial.
+
+## Fase 1 — Analizador léxico
+
+`src/lexer.py` reconoce palabras reservadas, identificadores ASCII, enteros, decimales, strings, operadores y delimitadores. Conserva tipo, lexema, línea y columna. Se usa `re` con patrones ordenados: decimales antes que enteros y operadores compuestos antes que los simples. Se reconoce primero la forma de un identificador y se consulta `KEYWORD_MAP` para palabras reservadas exactas.
+
+Se ignoran espacios y ambos estilos de comentarios:
+
+```text
+anotar: comentario simple
+anotar{ comentario de varias líneas }
+// comentario compatible con los ejemplos del profesor
+/* comentario de varias líneas */
+```
+
+El scanner acumula errores sin abortar, incluyendo caracteres inválidos, números mal formados, cadenas o comentarios sin cerrar y escapes inválidos. Los comentarios multilínea no se anidan. Las líneas y columnas empiezan en 1; una tabulación ocupa una posición de carácter.
+
+```powershell
+python main.py tests\fase1\caso_valido.txt --fase 1
+python main.py tests\fase1\caso_error.txt --fase 1
+```
+
+Ejemplo de salida: `[TOKEN] Tipo: PR_QUESO | Lexema: 'queso' | Posición: [Línea 1, Col 1]`.
+
+## Fase 2 — Analizador sintáctico
+
+`src/sintactico.py` implementa descenso recursivo, con un método por regla y como máximo dos tokens de anticipación. Construye un AST con la ubicación del token de origen. Se admiten declaraciones múltiples, asignaciones encadenadas, bloques, if/else, while, for con partes opcionales, funciones tipadas, parámetros, llamadas anidadas, retornos con o sin valor y sentencias vacías. Los operadores lógicos, incremento/decremento, `sacar`, `seguir` y `pedir` amplían el conjunto obligatorio.
+
+La gramática EBNF, tabla de precedencia, asociatividad y recuperación en modo pánico se documentan en `GRAMATICA.md`. Cuando falta un delimitador o aparece una expresión inválida, se registra el error y se busca un punto de sincronización.
+
+```powershell
+python main.py tests\fase2\caso_valido.txt --fase 2
+python main.py tests\fase2\caso_error.txt --fase 2
+```
+
+Ejemplo de AST para `queso x = 2 + 3 * 4;`:
+
+```text
+Programa
+└── Declaracion: int
+    └── Variable: x
+        └── OpBinaria: +
+            ├── Entero: 2
+            └── OpBinaria: *
+                ├── Entero: 3
+                └── Entero: 4
+```
+
+## Fase 3 — Análisis semántico
+
+`src/semantico.py` recorre el AST, mantiene una pila de ámbitos y conserva un historial de símbolos incluso después de cerrar un ámbito. Cada símbolo registra nombre, categoría, tipo, ámbito y línea; las funciones incluyen la firma de sus parámetros. Las variables se buscan del ámbito interno al global. Se permiten nombres iguales en ámbitos diferentes (ocultamiento), pero no duplicados en el mismo. El cuerpo exterior de la función comparte el ámbito de sus parámetros; los bloques internos y cada `for` crean ámbitos adicionales. Las funciones se registran antes de analizar su cuerpo, lo que permite la recursión, pero las llamadas hacia funciones aún no declaradas son errores.
+
+### Reglas de tipos
+
+| Operación | Resultado / restricción |
+|---|---|
+| `int + - * / int` | int; división truncada hacia cero |
+| Operación aritmética entre int y float | float; promoción int a float |
+| `float + - * / float` | float |
+| `string + string` | string |
+| Comparación numérica | int (0 o 1) |
+| `string == string`, `string != string` | int |
+| `string` con otro operador aritmético/relacional | Error |
+| Asignación | mismo tipo o int → float; las demás combinaciones son error |
+| Menos unario | numérico |
+| `%` | ambos operandos int |
+| `&&`, `||`, `!` | numéricos; resultado int; cortocircuito |
+| `++`, `--` | variable numérica; devuelve valor anterior |
+| Condiciones | int o float; 0 es falso |
+| `void` | solo retorno de función; no usable como valor |
+
+### Verificaciones implementadas
+
+Se comprueban las seis verificaciones obligatorias: nombres no declarados, redeclaración, asignación incompatible, operación incompatible, cantidad de argumentos y retorno con/sin valor de acuerdo con el tipo. Además: condiciones numéricas, tipos de argumentos, uso de void en una expresión, compatibilidad del tipo de retorno, categoría de símbolo, uso de break/continue fuera de ciclos, retorno fuera de función, auto-inicialización directa y rango de literales. Una expresión errónea se marca `error` para evitar cascadas. Se decora cada expresión con su tipo calculado. No se realiza análisis de flujo para advertencias de variables no usadas; tampoco se exige estáticamente que todos los caminos de una función retornen, porque el enunciado establece una comprobación de ejecución para ese caso.
+
+```powershell
+python main.py tests\fase3\caso_valido.txt --fase 3 --ast
+python main.py tests\fase3\caso_error.txt --fase 3
+```
+
+Ejemplo: `[ERROR SEMÁNTICO] Variable 'cantidad' no declarada en Posición: [Línea 17, Col 22]`.
+
+## Fase 4 — Generación de código intermedio y MIPS32
+
+### Parte A: código de tres direcciones
+
+`src/intermedio.py` traduce el AST decorado a cuádruplos `(op, arg1, arg2, result)`; usa temporales `t1`, `t2`, etc. y etiquetas `L1`, `L2`, etc. Se inserta `itof` en las promociones a float. Los nombres de variables se vinculan al símbolo resuelto en semántica; cuando coinciden con otro símbolo o con un temporal, se renombra con sufijos como `cantidad.1`. Se conserva el valor de operandos/argumentos antes de evaluar otros que podrían modificarlos; los argumentos se evalúan de izquierda a derecha y se emiten juntos antes de `call`. Esto permite llamadas anidadas y evita mezclas de parámetros. Las declaraciones sin inicializador se inicializan con 0, 0.0 o cadena vacía.
+
+| Cuádruplo (op) | Significado |
+|---|---|
+| `=` | Copia/asignación |
+| `+`, `-`, `*`, `/`, `%` | Operación binaria |
+| `<`, `>`, `<=`, `>=`, `==`, `!=` | Comparación que produce 0 o 1 |
+| `neg` | Negación numérica |
+| `itof` | Conversión implícita de int a float |
+| `label`, `goto`, `if_false` | Etiquetas y saltos |
+| `param`, `call`, `return` | Argumentos, llamada y retorno |
+| `func`, `end_func`, `halt` | Delimitación de función y fin de programa |
+| `read` | Entrada numérica (extensión de PupusaCode) |
+
+Los operadores lógicos se traducen con saltos para cortocircuito; los incrementos y decrementos se traducen a operaciones y asignaciones. Se emite primero el código global, luego `call main, 0` si existe la función principal, después `halt` y finalmente los cuerpos de funciones.
+
+Ejemplo conceptual de `queso total = 2 + 3 * 4;`:
+
+```text
+0: t1 = 3 * 4
+1: t2 = 2 + t1
+2: total = t2
+3: halt
+```
+
+Cada operación genera un temporal. Se pueden introducir copias adicionales para mantener el orden de evaluación con efectos laterales.
+
+### Parte B: ensamblador MIPS
+
+`src/mips.py` reutiliza la convención de llamadas y las rutinas de apoyo de la plantilla. Los globales se almacenan en `.data` (`g_nombre`), las cadenas fijas mediante `.asciiz`, y parámetros, locales y temporales en registros de activación de 8 bytes por valor. Cada cuádruplo aparece como comentario antes de las instrucciones correspondientes. Se usan `lw`, `sw`, `li`, operaciones aritméticas, comparaciones, saltos y syscalls. La división y el módulo enteros verifican el divisor; la rutina de error imprime el mensaje y termina el programa.
+
+Se incorporaron rutas de generación de MIPS para decimales double, concatenación/comparación de cadenas y entrada numérica. Son extensiones cuya ejecución real aún requiere la validación de MARS. El soporte entero y texto fijo es el alcance obligatorio. No se implementaron plegado de constantes ni optimización mirilla. El manejo de desbordamiento aritmético de 32 bits fuera de los límites de literales no se amplió a mensajes personalizados; MARS puede señalarlo como excepción de ejecución. Para demostración se recomiendan entradas y salidas de texto ASCII hasta comprobar la representación de caracteres extendidos en el simulador.
+
+### Convención de llamadas
+
+El llamador coloca los argumentos en la pila, en orden, reservando 8 bytes por cada uno. `jal f_nombre` guarda la dirección de retorno en `$ra`. La función salva `$ra` y `$fp`, fija su nuevo `$fp` y reserva los locales y temporales. Cada invocación tiene su propio registro de activación, incluso si es recursiva.
+
+```text
+Direcciones mayores
+  $fp + 16 + 8*(n-1-k) : parámetro k de n
+  $fp + 8              : $ra guardado
+  $fp + 0              : $fp anterior
+  $fp - 8              : local/temporal 0
+  $fp - 16             : local/temporal 1
+  ...
+Direcciones menores
+```
+
+El retorno entero o la dirección de una cadena se entrega en `$v0`; un decimal en `$f0`. El epílogo `__ret_nombre` restaura los registros y ejecuta `jr $ra`; el llamador libera los argumentos. Se utilizan etiquetas separadas para evitar colisiones con nombres de funciones. El runtime incluye límite de 1000 llamadas anidadas y error por ausencia de retorno en una función no void.
+
+### Ejecutar en MARS 4.5
+
+Descargar `Mars4_5.jar` del repositorio oficial: https://github.com/dpetersanderson/MARS/releases . Java debe estar instalado (`java -version`). Colocar el JAR en la raíz del proyecto o usar su ruta completa. MARS es una herramienta externa de ejecución, no una dependencia del compilador Python.
+
+```powershell
+python main.py tests\caso_valido.txt --cuadruplos
+java -jar Mars4_5.jar nc tests\caso_valido.asm
+python main.py tests\caso_recursion.txt
+java -jar Mars4_5.jar nc tests\caso_recursion.asm
+python main.py tests\caso_error_division.txt
+java -jar Mars4_5.jar nc tests\caso_error_division.asm
+```
+
+En la interfaz gráfica abrir cada `.asm`, usar **Assemble** y **Run**, con *Delayed branching* desactivado (configuración habitual). Guardar capturas reales de las tres ejecuciones en `tests/capturas/`. Ver `VALIDACION.md` para las salidas esperadas y las pruebas automatizadas del simulador.
+
+## Organización
+
+```text
+PupusaCode/
+  src/                   # módulos por fase
+    lexer.py
+    sintactico.py
+    semantico.py
+    intermedio.py
+    mips.py
+  ejemplos/              # ejemplos originales .txt y .pup
+  tests/
+    fase1/               # casos léxicos
+    fase2/               # casos sintácticos
+    fase3/               # casos semánticos
+    referencias/         # casos de los enunciados
+    caso_valido.txt      # promedio, entrega final
+    caso_recursion.txt
+    caso_error_division.txt
+    caso_error.txt       # caso léxico de entrega
+    test_lexer.py
+    test_compilador.py
+    test_mars.py
+  main.py
+  GRAMATICA.md
+  README.md
+  VALIDACION.md
+  requirements.txt
+  .gitignore
+```
+
+Pruebas: `python -m unittest discover -s tests -v`. La batería de MARS se habilita configurando la variable de entorno `MARS_JAR`. No se debe subir `.venv/`, cachés de Python ni el JAR externo al repositorio. Se deben conservar los archivos `.asm` requeridos para la entrega.
+
+## Defensa y rúbrica final
+
+Ver `DEFENSA.md` para el recorrido por las cuatro fases con un mismo programa, los errores de ejecución requeridos, la guía de estudio y el ensayo de modificaciones. Los ejemplos originales de `tests/` se conservan. Los casos de `tests/defensa/` son material adicional para la presentación. Para evitar un traceback por profundidad extrema, el parser detecta anidamiento excesivo y limita el AST a 120 niveles; las demás fases se omiten si existe ese error.

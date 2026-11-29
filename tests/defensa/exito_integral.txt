@@ -1,0 +1,26 @@
+anotar: Un mismo programa para demostrar las cuatro fases.
+queso precio = 2;
+receta queso factorial(queso n) {
+    probar (n <= 1) entregar 1;
+    entregar n * factorial(n - 1);
+}
+receta queso cobrar(queso cantidad) {
+    entregar cantidad * precio;
+}
+comal {
+    queso pedidos = 0, total = 0;
+    cocinar (pedidos < 3) {
+        pedidos++;
+    }
+    voltear (queso i = 1; i <= pedidos; i++) {
+        total = total + cobrar(i);
+    }
+    probar (total >= 10) {
+        servir("Pedido aceptado");
+    } sino {
+        servir("Pedido pequeno");
+    }
+    servir("Pedidos:", pedidos);
+    servir("Total:", total);
+    servir("Factorial:", factorial(5));
+}

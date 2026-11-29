@@ -1,0 +1,6 @@
+receta queso repetir(queso n) {
+    entregar repetir(n + 1);
+}
+comal {
+    servir(repetir(0));
+}

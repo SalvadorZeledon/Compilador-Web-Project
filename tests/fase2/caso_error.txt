@@ -1,0 +1,11 @@
+anotar: Errores exclusivamente sintácticos.
+comal {
+    queso a = 1
+    queso b = 2;
+    servir("Hola";
+    queso c = * 3;
+    sino servir("sin condicional");
+    queso = 8;
+    voltear (queso j = 0; j < 2; j++) { servir(j); }
+    servir("Recuperación");
+}

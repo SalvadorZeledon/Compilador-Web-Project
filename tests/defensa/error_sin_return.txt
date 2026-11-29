@@ -1,0 +1,6 @@
+receta queso calcular(queso n) {
+    probar (n > 0) entregar n;
+}
+comal {
+    servir(calcular(0));
+}

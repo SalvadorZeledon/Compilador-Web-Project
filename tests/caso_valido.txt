@@ -1,0 +1,18 @@
+anotar: Promedio de tres notas, como exige el enunciado de fase 4.
+receta queso promedio(queso n1, queso n2, queso n3) {
+    entregar (n1 + n2 + n3) / 3;
+}
+receta queso aprobado(queso nota) {
+    probar (nota >= 6) entregar 1;
+    entregar 0;
+}
+comal {
+    queso nota1 = 8, nota2 = 9, nota3 = 7;
+    queso prom = promedio(nota1, nota2, nota3);
+    servir("Nota 1:", nota1);
+    servir("Nota 2:", nota2);
+    servir("Nota 3:", nota3);
+    servir("Promedio:", prom);
+    probar (aprobado(prom)) servir("Estado: Aprobado");
+    sino servir("Estado: Reprobado");
+}
