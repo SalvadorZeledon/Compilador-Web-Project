@@ -168,6 +168,8 @@ class Lexer:
 
         ("LLAVE_IZQ", r"\{"),
         ("LLAVE_DER", r"\}"),
+        ("CORCHETE_IZQ", r"\["),
+        ("CORCHETE_DER", r"\]"),
 
         ("PUNTO_COMA", r";"),
         ("COMA", r","),

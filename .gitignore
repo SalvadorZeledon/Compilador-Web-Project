@@ -19,3 +19,10 @@ Thumbs.db
 
 # Simulador externo (descarga independiente)
 Mars4_5.jar
+
+# Frontend
+/frontend/node_modules/
+/frontend/dist/
+
+# Copia local de la guía de desarrollo
+/.agents/skills/modern-web-guidance/

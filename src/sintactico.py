@@ -256,8 +256,17 @@ class Parser:
         children = []
         while True:
             ident = self.expect_id('en declaración')
-            init = [self.expression()] if self.accept('=') else []
-            children.append(self.node('Variable', ident, ident.value, init))
+            if self.accept('['):
+                if self.current.type != 'INT_LITERAL':
+                    raise self.error('Se esperaba un tamaño entero literal para el arreglo')
+                size = self.advance()
+                self.expect(']')
+                children.append(self.node('Arreglo', ident, ident.value, [
+                    self.node('Entero', size, size.value),
+                ]))
+            else:
+                init = [self.expression()] if self.accept('=') else []
+                children.append(self.node('Variable', ident, ident.value, init))
             if not self.accept(','):
                 break
         if semicolon:
@@ -341,6 +350,9 @@ class Parser:
         left = self.logical_or()
         tok = self.accept('=')
         if tok:
+            if left.kind == 'Elemento':
+                return ASTNode('AsignacionElemento', left.value,
+                               [left.children[0], self.assignment()], left.line, left.column)
             if left.kind != 'Identificador':
                 raise self.error('Se esperaba un identificador a la izquierda de la asignación', tok)
             return ASTNode('Asignacion', left.value, [self.assignment()], left.line, left.column)
@@ -407,6 +419,10 @@ class Parser:
                 return self.node('Llamada', tok, 'imprimir' if tok.value == 'servir' else tok.value, args)
             if tok.type != 'ID':
                 raise self.error("Se esperaba '(' después de servir")
+            if self.accept('['):
+                index = self.expression()
+                self.expect(']')
+                return self.node('Elemento', tok, tok.value, [index])
             return self.node('Identificador', tok, tok.value)
         if self.accept('('):
             expr = self.expression()

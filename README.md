@@ -1,10 +1,45 @@
 # PupusaCode v0.3
 
-Compilador académico de un lenguaje de programación inspirado en las pupusas salvadoreñas. Implementación propia en Python, sin generadores automáticos ni dependencias externas. El proyecto se basa en las plantillas del catedrático y conserva el analizador léxico original.
+PupusaCode es un lenguaje académico con sintaxis de estilo C y vocabulario inspirado en la cocina salvadoreña. Nació a partir de las plantillas del curso de compiladores. Usa `queso` para declarar enteros, `voltear` para escribir un ciclo `for` y `receta` para declarar funciones.
 
-**Estado de esta versión:** las cuatro fases están implementadas y se generan archivos MIPS32. Las pruebas de Python y del código intermedio se pueden ejecutar localmente. La ejecución real en MARS y las capturas exigidas deben verificarse antes de declarar cerrada la entrega. Véase `VALIDACION.md`.
+El compilador en Python analiza el código, genera cuádruplos y los traduce a ensamblador MIPS32. La terminal y la consola web comparten el mismo compilador. La web usa React y Vite para el editor, FastAPI para recibir el código y MARS 4.5 para ejecutar el ensamblador.
 
 ## Instalación y uso (Windows / VS Code)
+
+### Consola web (React y FastAPI)
+
+Para desarrollo local, instala Python 3.11 o posterior y Node.js 20.19+ o 22.12+. Desde la raíz, abre PowerShell para iniciar la API:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+En otra terminal, desde la raíz:
+
+```powershell
+cd frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Abre la URL local que indica Vite (normalmente `http://localhost:5173`). **Compilar** muestra el ensamblador MIPS32 o los diagnósticos con línea y columna. **Ejecutar** compila y corre ese mismo ensamblador en MARS. Verás lo que imprime `servir` en **Salida del programa** y el código MIPS32 debajo. Si tu programa usa `pedir`, escribe un valor por línea en **Entrada para pedir** antes de ejecutar.
+
+Para habilitar **Ejecutar**, instala Java y coloca `Mars4_5.jar` en la raíz según las instrucciones de MARS más abajo. También puedes configurar las rutas con las variables `MARS_JAVA` y `MARS_JAR` antes de iniciar FastAPI. Vite reenvía `/api/compilar` y `/api/ejecutar` a FastAPI. La documentación de la API está en `http://127.0.0.1:8000/docs`.
+
+#### Qué ofrece la consola web
+
+- **Editor PupusaCode.** CodeMirror distingue palabras reservadas, tipos, funciones, literales, operadores y comentarios. El editor guarda el borrador en el navegador y lo recupera al recargar o volver de la documentación.
+- **Diagnósticos navegables.** Al activar un error con el ratón o el teclado, el cursor salta a la línea y columna indicadas y se resalta la línea.
+- **Resultados separados.** La salida del programa y el ensamblador aparecen con un efecto de escritura. El MIPS32 distingue instrucciones, registros, etiquetas, directivas, cadenas, números y comentarios. Su panel sigue el texto mientras se escribe y te cede el desplazamiento cuando interactúas con él.
+- **Inspector de compilación.** **Ver fases** muestra tokens con ubicación, el árbol sintáctico en texto con tipos, la tabla de símbolos y los cuádruplos. Puedes consultar las fases alcanzadas incluso si hay errores. El diálogo conserva su tamaño al cambiar de vista y permite desplazar los resultados en su interior.
+- **Documentación del lenguaje.** La página `/documentacion/` cuenta el origen del proyecto y presenta ejemplos de PupusaCode seguidos de sus equivalentes en C. Cubre variables, arreglos, operadores, ciclos, funciones, entrada, salida y un programa integral. **Probar en la consola** carga el ejemplo y su entrada de prueba cuando corresponde. **Volver a mi borrador** recupera tu código personal.
+- **Navegación y diseño.** La consola y la guía comparten logotipo, favicon y paleta. El encabezado de la guía queda fijo al desplazarte. Su índice lleva a cada sección con desplazamiento suave. El diseño se adapta al tamaño de la pantalla y los efectos ajustan su movimiento según la preferencia del navegador.
+
+FastAPI ejecuta el ensamblador generado en un proceso de MARS y limita cada ejecución web a ocho segundos y 64 KiB de salida. Ambos endpoints aceptan `incluir_fases: true` para devolver los datos del inspector.
+
+### Compilador de terminal
 
 Se recomienda Python 3.11.4, la versión usada en la fase inicial. Desde la raíz del proyecto, en PowerShell:
 
@@ -70,6 +105,25 @@ La salida esperada al ejecutar el ensamblador es `Total: 6`.
 | `sacar`, `seguir` | break, continue | — |
 
 También se reconocen `int`, `float`, `string`, `void`, `if`, `else`, `while`, `for`, `return`, `break`, `continue` y la sintaxis convencional de funciones; `imprimir` es una función predefinida. Son alias de compatibilidad con los casos oficiales, no reemplazos del estilo propio de PupusaCode. `frijol` no es un tipo booleano separado: comparte las reglas de `int` para ajustarse al sistema de tipos oficial.
+
+### Arreglos de enteros
+
+`queso pedidos[3];` declara un arreglo de tamaño fijo con tres posiciones inicializadas en cero. El tamaño es un entero literal de 1 a 4096. Puedes declararlo en el ámbito global o dentro de un bloque. Cada llamada a una función reserva su propio almacenamiento para sus arreglos locales.
+
+```text
+comal {
+    queso pedidos[3], total = 0;
+    pedidos[0] = 5;
+    pedidos[1] = 3;
+    pedidos[2] = 4;
+    voltear (queso i = 0; i < 3; i++) {
+        total = total + pedidos[i];
+    }
+    servir("Total de pupusas:", total);
+}
+```
+
+La salida es `Total de pupusas: 12`. Los índices empiezan en cero y pueden ser expresiones enteras, como `pedidos[i + 1]`. Un acceso fuera de rango al leer o escribir muestra un diagnóstico y termina el programa. La [gramática](GRAMATICA.md) describe la declaración y el acceso por índice.
 
 ## Fase 1 — Analizador léxico
 
@@ -168,6 +222,7 @@ Ejemplo: `[ERROR SEMÁNTICO] Variable 'cantidad' no declarada en Posición: [Lí
 | `param`, `call`, `return` | Argumentos, llamada y retorno |
 | `func`, `end_func`, `halt` | Delimitación de función y fin de programa |
 | `read` | Entrada numérica (extensión de PupusaCode) |
+| `array_init`, `array_load`, `array_store` | Inicialización, lectura y escritura de arreglos de enteros |
 
 Los operadores lógicos se traducen con saltos para cortocircuito; los incrementos y decrementos se traducen a operaciones y asignaciones. Se emite primero el código global, luego `call main, 0` si existe la función principal, después `halt` y finalmente los cuerpos de funciones.
 
@@ -184,9 +239,9 @@ Cada operación genera un temporal. Se pueden introducir copias adicionales para
 
 ### Parte B: ensamblador MIPS
 
-`src/mips.py` reutiliza la convención de llamadas y las rutinas de apoyo de la plantilla. Los globales se almacenan en `.data` (`g_nombre`), las cadenas fijas mediante `.asciiz`, y parámetros, locales y temporales en registros de activación de 8 bytes por valor. Cada cuádruplo aparece como comentario antes de las instrucciones correspondientes. Se usan `lw`, `sw`, `li`, operaciones aritméticas, comparaciones, saltos y syscalls. La división y el módulo enteros verifican el divisor; la rutina de error imprime el mensaje y termina el programa.
+`src/mips.py` reutiliza la convención de llamadas y las rutinas de apoyo de la plantilla. Los globales se almacenan en `.data` (`g_nombre`), las cadenas fijas mediante `.asciiz` y los valores escalares locales en ranuras de 8 bytes dentro del registro de activación. Los arreglos reservan 4 bytes por entero y se alinean a 8 bytes. Cada cuádruplo aparece como comentario antes de las instrucciones correspondientes. Las lecturas y escrituras de arreglos verifican el índice. La división y el módulo enteros verifican el divisor. La rutina de error imprime el mensaje y termina el programa.
 
-Se incorporaron rutas de generación de MIPS para decimales double, concatenación/comparación de cadenas y entrada numérica. Son extensiones cuya ejecución real aún requiere la validación de MARS. El soporte entero y texto fijo es el alcance obligatorio. No se implementaron plegado de constantes ni optimización mirilla. El manejo de desbordamiento aritmético de 32 bits fuera de los límites de literales no se amplió a mensajes personalizados; MARS puede señalarlo como excepción de ejecución. Para demostración se recomiendan entradas y salidas de texto ASCII hasta comprobar la representación de caracteres extendidos en el simulador.
+Los casos automatizados de MARS cubren la ejecución de enteros y decimales, la concatenación y comparación de cadenas, la entrada numérica, la recursión y los arreglos locales y globales. MARS puede señalar desbordamientos aritméticos de 32 bits como excepciones de ejecución. Para las demostraciones se usan entradas y salidas de texto ASCII.
 
 ### Convención de llamadas
 
@@ -224,12 +279,19 @@ En la interfaz gráfica abrir cada `.asm`, usar **Assemble** y **Run**, con *Del
 
 ```text
 PupusaCode/
-  src/                   # módulos por fase
+  src/                   # compilador compartido
+    compilador.py        # coordina las fases a partir de código fuente
     lexer.py
     sintactico.py
     semantico.py
     intermedio.py
     mips.py
+  backend/               # API FastAPI, integración con MARS y pruebas
+  frontend/              # React, Vite, CodeMirror y documentación web
+    documentacion/       # entrada de la guía
+    public/              # logotipo y favicon
+    src/
+    tests/
   ejemplos/              # ejemplos originales .txt y .pup
   tests/
     fase1/               # casos léxicos
@@ -242,6 +304,8 @@ PupusaCode/
     caso_error.txt       # caso léxico de entrega
     test_lexer.py
     test_compilador.py
+    test_compilar_texto.py
+    test_arreglos.py
     test_mars.py
   main.py
   GRAMATICA.md
@@ -251,7 +315,17 @@ PupusaCode/
   .gitignore
 ```
 
-Pruebas: `python -m unittest discover -s tests -v`. La batería de MARS se habilita configurando la variable de entorno `MARS_JAR`. No se debe subir `.venv/`, cachés de Python ni el JAR externo al repositorio. Se deben conservar los archivos `.asm` requeridos para la entrega.
+## Pruebas
+
+Desde la raíz, ejecuta la suite de Python. Para incluir MARS, configura `MARS_JAR` y confirma que el comando `java` está disponible.
+
+```powershell
+$env:MARS_JAR = (Resolve-Path .\Mars4_5.jar).Path
+python -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest backend.test_ejecucion backend.test_fases -v
+```
+
+Desde `frontend/`, usa `node --test` para comprobar el borrador, las ubicaciones de diagnósticos y el resaltado de PupusaCode y MIPS32. `npm.cmd run build` genera la consola y la documentación en `frontend/dist/`. [VALIDACION.md](VALIDACION.md) conserva los casos y evidencias de la entrega académica.
 
 ## Defensa y rúbrica final
 

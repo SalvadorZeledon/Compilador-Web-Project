@@ -22,11 +22,13 @@ tipo           = "queso" | "loroco" | "ayote" | "frijol"
                | "int" | "float" | "string" ;
 declaracion    = decl_sin_punto_coma, ";" ;
 decl_sin_punto_coma = tipo, variable, { ",", variable } ;
-variable       = ID, [ "=", expresion ] ;
+variable       = ID, [ "=", expresion | "[", INT_LITERAL, "]" ] ;
 bloque         = "{", { declaracion | sentencia }, "}" ;
 ```
 
 Las funciones solo se declaran en el nivel global. `comal { ... }` o `comal() { ... }` se representan como `void main()` sin parámetros. Las declaraciones de función convencionales y las declaraciones de variables comparten un prefijo: el parser utiliza hasta dos tokens de anticipación para distinguir `tipo ID (` de una declaración de variables.
+
+Los arreglos admiten elementos de tipo entero y un tamaño literal de 1 a 4096. Se inicializan con ceros al ejecutar su declaración. Sus índices empiezan en cero. Un acceso fuera de rango detiene el programa con un diagnóstico.
 
 ## Sentencias y resolución de `sino`
 
@@ -69,13 +71,13 @@ unaria         = ( "-" | "!" ), unaria | postfija ;
 postfija       = primaria, [ "++" | "--" ] ;
 primaria       = INT_LITERAL | FLOAT_LITERAL | STRING_LITERAL
                | "verdadero" | "falso"
-               | ID, [ "(", [ argumentos ], ")" ]
+               | ID, [ "(", [ argumentos ], ")" | "[", expresion, "]" ]
                | "servir", "(", [ argumentos ], ")"
                | "(", expresion, ")" ;
 argumentos     = expresion, { ",", expresion } ;
 ```
 
-Restricciones sintácticas verificadas en el parser: el lado izquierdo de `=` y el operando de `++` o `--` deben ser un nodo Identificador. Los paréntesis alrededor de un identificador se permiten. Las llamadas son a funciones por nombre, sin funciones de orden superior.
+El lado izquierdo de `=` admite un identificador o un acceso a un elemento del arreglo. El operando de `++` o `--` debe ser un identificador escalar. Se permiten paréntesis alrededor de un identificador. Las llamadas son a funciones por nombre, sin funciones de orden superior.
 
 | De menor a mayor precedencia | Asociatividad |
 |---|---|
