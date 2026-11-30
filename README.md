@@ -24,11 +24,13 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Abre la URL local que indica Vite (normalmente `http://localhost:5173`). **Compilar** muestra el ensamblador MIPS32 o los diagnósticos con línea y columna. **Ejecutar** compila y corre ese mismo ensamblador en MARS. Verás lo que imprime `servir` en **Salida del programa** y el código MIPS32 debajo. Si tu programa usa `pedir`, escribe un valor por línea en **Entrada para pedir** antes de ejecutar.
+Abre la URL local que indica Vite (normalmente `http://localhost:5173`). **Compilar** muestra el ensamblador MIPS32 o los diagnósticos con línea y columna. **Ejecutar** compila y corre ese mismo ensamblador en MARS. Verás lo que imprime `servir` en **Salida del programa** y el código MIPS32 debajo. Si tu programa usa `pedir`, puedes responder con **Enter** mientras se ejecuta. También puedes preparar un valor por línea antes de ejecutar.
 
 Para habilitar **Ejecutar**, instala Java y coloca `Mars4_5.jar` en la raíz según las instrucciones de MARS más abajo. También puedes configurar las rutas con las variables `MARS_JAVA` y `MARS_JAR` antes de iniciar FastAPI. Vite reenvía `/api/compilar` y `/api/ejecutar` a FastAPI. La documentación de la API está en `http://127.0.0.1:8000/docs`.
 
 #### Qué ofrece la consola web
+
+**Cargar archivo** abre un `.pup` o `.txt` en UTF-8 en el editor, con un máximo de 50 000 caracteres. Puedes editarlo y luego pulsar **Compilar** o **Ejecutar**. Si necesitas recuperar el texto anterior, pulsa **Ctrl+Z** en el editor.
 
 - **Editor PupusaCode.** CodeMirror distingue palabras reservadas, tipos, funciones, literales, operadores y comentarios. El editor guarda el borrador en el navegador y lo recupera al recargar o volver de la documentación.
 - **Diagnósticos navegables.** Al activar un error con el ratón o el teclado, el cursor salta a la línea y columna indicadas y se resalta la línea.
@@ -37,7 +39,7 @@ Para habilitar **Ejecutar**, instala Java y coloca `Mars4_5.jar` en la raíz seg
 - **Documentación del lenguaje.** La página `/documentacion/` cuenta el origen del proyecto y presenta ejemplos de PupusaCode seguidos de sus equivalentes en C. Cubre variables, arreglos, operadores, ciclos, funciones, entrada, salida y un programa integral. **Probar en la consola** carga el ejemplo y su entrada de prueba cuando corresponde. **Volver a mi borrador** recupera tu código personal.
 - **Navegación y diseño.** La consola y la guía comparten logotipo, favicon y paleta. El encabezado de la guía queda fijo al desplazarte. Su índice lleva a cada sección con desplazamiento suave. El diseño se adapta al tamaño de la pantalla y los efectos ajustan su movimiento según la preferencia del navegador.
 
-FastAPI ejecuta el ensamblador generado en un proceso de MARS y limita cada ejecución web a ocho segundos y 64 KiB de salida. Ambos endpoints aceptan `incluir_fases: true` para devolver los datos del inspector.
+FastAPI ejecuta el ensamblador generado en un proceso de MARS. Las ejecuciones sin entrada o con entrada preparada tienen un límite de ocho segundos. La sesión interactiva usa el WebSocket `/api/interactivo` y permite hasta dos minutos para responder. Ambas modalidades limitan la salida a 64 KiB. Los endpoints HTTP aceptan `incluir_fases: true` para devolver los datos del inspector.
 
 ### Compilador de terminal
 

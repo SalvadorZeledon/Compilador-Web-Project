@@ -21,13 +21,19 @@ class Ejecucion:
     error: Optional[str] = None
 
 
-def ejecutar_mips(ensamblador: str, entrada: str) -> Ejecucion:
+def comando_mars(programa: Path) -> list[str]:
     jar = Path(os.environ.get('MARS_JAR') or RAIZ / 'Mars4_5.jar').resolve()
     java_portatil = next(RAIZ.glob('.venv/java-runtime/*/bin/java.exe'), None)
     java = os.environ.get('MARS_JAVA') or shutil.which('java') or java_portatil
     if not jar.is_file() or not java:
-        return Ejecucion(error='Para ejecutar, configura Java y Mars4_5.jar en el servidor.')
+        raise RuntimeError('Para ejecutar, configura Java y Mars4_5.jar en el servidor.')
+    return [
+        str(java), '-Xmx128m', '-Dfile.encoding=UTF-8', '-jar', str(jar),
+        'nc', 'ae1', 'se2', str(programa),
+    ]
 
+
+def ejecutar_mips(ensamblador: str, entrada: str) -> Ejecucion:
     datos = b''
     try:
         with tempfile.TemporaryDirectory(prefix='pupusacode-') as carpeta:
@@ -36,12 +42,8 @@ def ejecutar_mips(ensamblador: str, entrada: str) -> Ejecucion:
             with tempfile.TemporaryFile() as stdin:
                 stdin.write(entrada.encode('utf-8'))
                 stdin.seek(0)
-                comando = [
-                    str(java), '-Xmx128m', '-Dfile.encoding=UTF-8', '-jar', str(jar),
-                    'nc', 'ae1', 'se2', str(programa),
-                ]
                 with subprocess.Popen(
-                    comando, stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                    comando_mars(programa), stdin=stdin, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                     cwd=carpeta,
                 ) as proceso:
                     def leer_salida():
@@ -62,6 +64,8 @@ def ejecutar_mips(ensamblador: str, entrada: str) -> Ejecucion:
                         error = 'MARS detuvo la ejecución por un error.' if proceso.returncode else None
                     finally:
                         lector.join()
+    except RuntimeError as exc:
+        return Ejecucion(error=str(exc))
     except OSError:
         return Ejecucion(error='No se pudo iniciar MARS. Revisa la configuración de Java y del JAR.')
 

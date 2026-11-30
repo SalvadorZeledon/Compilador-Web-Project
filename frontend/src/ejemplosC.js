@@ -76,6 +76,14 @@ int main(void) {
     }
     printf("Total: %d\\n", cantidad * 2);`),
 
+  'pedido-con-entrada': programa(`    int cantidad;
+    double precio;
+    puts("Cantidad de pupusas:");
+    if (scanf("%d", &cantidad) != 1) return 1;
+    puts("Precio por pupusa:");
+    if (scanf("%lf", &precio) != 1) return 1;
+    printf("Total del pedido: %g\\n", cantidad * precio);`),
+
   comentarios: `// Calcula el costo de cada pedido.
 /*
     El precio se expresa por unidad.

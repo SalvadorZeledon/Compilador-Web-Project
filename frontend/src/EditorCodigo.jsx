@@ -1,12 +1,11 @@
 import React, { useEffect, useImperativeHandle, useRef } from 'react';
-import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
+import { defaultKeymap, history, historyKeymap, isolateHistory } from '@codemirror/commands';
 import { syntaxHighlighting } from '@codemirror/language';
 import { Compartment, EditorState } from '@codemirror/state';
-import { EditorView, highlightActiveLine, keymap } from '@codemirror/view';
+import { EditorView, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from '@codemirror/view';
 import { posicionDiagnostico } from './diagnosticos';
 import { pupusacode, resaltado } from './pupusacode';
-
-const limiteCodigo = 50_000;
+import { limiteCodigo } from './archivoFuente';
 
 export default function EditorCodigo({ inicial, soloLectura, onChange, ref }) {
   const contenedor = useRef(null);
@@ -21,7 +20,9 @@ export default function EditorCodigo({ inicial, soloLectura, onChange, ref }) {
         pupusacode,
         syntaxHighlighting(resaltado),
         history(),
+        lineNumbers(),
         highlightActiveLine(),
+        highlightActiveLineGutter(),
         keymap.of([...defaultKeymap, ...historyKeymap]),
         modoLectura.current.of(EditorState.readOnly.of(false)),
         EditorView.contentAttributes.of({
@@ -50,6 +51,16 @@ export default function EditorCodigo({ inicial, soloLectura, onChange, ref }) {
   }, [soloLectura]);
 
   useImperativeHandle(ref, () => ({
+    cargar(codigo) {
+      const editor = vista.current;
+      editor.dispatch({
+        changes: { from: 0, to: editor.state.doc.length, insert: codigo },
+        selection: { anchor: 0 },
+        annotations: isolateHistory.of('full'),
+        scrollIntoView: true,
+      });
+      editor.focus();
+    },
     irA(linea, columna) {
       const editor = vista.current;
       if (!editor) return;

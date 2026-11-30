@@ -1,11 +1,14 @@
+import asyncio
 from typing import Optional
+from urllib.parse import urlsplit
 
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from pydantic import BaseModel, Field
 
 from src.compilador import Resultado, compilar
 from src.lexer import LexicalError
 from .mars import ejecutar_mips
+from .terminal import ejecutar_terminal
 
 
 class Solicitud(BaseModel):
@@ -116,3 +119,38 @@ def ejecutar_codigo(solicitud: SolicitudEjecucion) -> RespuestaEjecucion:
         respuesta.salida = ejecucion.salida
         respuesta.error_ejecucion = ejecucion.error
     return respuesta
+
+
+@app.websocket('/api/interactivo')
+async def ejecutar_interactivo(socket: WebSocket):
+    origen = socket.headers.get('origin')
+    if origen and urlsplit(origen).netloc != socket.headers.get('host'):
+        await socket.close(code=1008)
+        return
+
+    await socket.accept()
+    try:
+        datos = await asyncio.wait_for(socket.receive_json(), timeout=10)
+        solicitud = Solicitud.model_validate(datos)
+        solicitud.incluir_fases = True
+        compilacion = await asyncio.to_thread(compilar_codigo, solicitud)
+        await socket.send_json({'tipo': 'compilacion', 'resultado': compilacion.model_dump()})
+        error = None
+        if compilacion.ensamblador is not None:
+            if any(q.operacion == 'read' for q in compilacion.fases.cuadruplos):
+                error = await ejecutar_terminal(socket, compilacion.ensamblador)
+            else:
+                ejecucion = await asyncio.to_thread(ejecutar_mips, compilacion.ensamblador, '')
+                if ejecucion.salida:
+                    await socket.send_json({'tipo': 'salida', 'texto': ejecucion.salida})
+                error = ejecucion.error
+        await socket.send_json({'tipo': 'fin', 'error': error})
+    except WebSocketDisconnect:
+        return
+    except (ValueError, asyncio.TimeoutError):
+        await socket.send_json({'tipo': 'fin', 'error': 'La solicitud de ejecución no es válida.'})
+    except OSError:
+        await socket.send_json({'tipo': 'fin', 'error': 'No se pudo iniciar o continuar la ejecución de MARS.'})
+    except RuntimeError as exc:
+        await socket.send_json({'tipo': 'fin', 'error': str(exc)})
+    await socket.close()

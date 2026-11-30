@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import Encabezado from './Encabezado';
+import CodigoDocumentado from './CodigoDocumentado';
 import { ejemplos } from './ejemplos';
 import { ejemplosC } from './ejemplosC';
 import './styles.css';
@@ -24,12 +25,12 @@ function Comparacion({ codigoC, codigoPupusa, children }) {
     <div className="comparacion">
       <figure>
         <figcaption>PupusaCode</figcaption>
-        <pre tabIndex={0} aria-label="Código en PupusaCode"><code>{codigoPupusa}</code></pre>
+        <CodigoDocumentado codigo={codigoPupusa} lenguaje="PupusaCode" />
         {children}
       </figure>
       <figure>
         <figcaption>Equivalente en C</figcaption>
-        <pre tabIndex={0} aria-label="Código en C"><code>{codigoC}</code></pre>
+        <CodigoDocumentado codigo={codigoC} lenguaje="C" />
       </figure>
     </div>
   );
@@ -225,6 +226,10 @@ cocinar (i < 5) {
             <p>Este ejemplo usa <code>printf</code> para imprimir y <code>scanf</code> para leer un entero en C. En PupusaCode, <code>servir</code> imprime los valores que recibe y <code>pedir</code> guarda el número leído en una variable ya declarada. En la consola, abre <strong>Entrada para pedir</strong> y escribe un valor por línea antes de ejecutar.</p>
             <Ejemplo id="entrada-salida" />
             <p>Con una entrada de <code>5</code>, la salida será <code>Total: 10</code>.</p>
+            <h3>Leer dos valores</h3>
+            <p>Pulsa <strong>Ejecutar</strong> y espera el mensaje <code>Cantidad de pupusas:</code>. Escribe <code>3</code> y pulsa <strong>Enter</strong>. El mismo programa mostrará <code>Precio por pupusa:</code>. Escribe <code>1.25</code> y pulsa <strong>Enter</strong> de nuevo. En C, <code>scanf</code> usa <code>%d</code> para el entero y <code>%lf</code> para el decimal.</p>
+            <Ejemplo id="pedido-con-entrada" />
+            <p>Con esos valores, la última línea es <code>Total del pedido: 3.75</code>.</p>
           </section>
 
           <section id="comentarios">

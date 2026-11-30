@@ -64,6 +64,18 @@ comal {
     servir("Total:", cantidad * 2);
 }`,
   },
+  'pedido-con-entrada': {
+    titulo: 'Pedido con dos entradas',
+    codigo: `comal {
+    queso cantidad;
+    loroco precio;
+    servir("Cantidad de pupusas:");
+    pedir(cantidad);
+    servir("Precio por pupusa:");
+    pedir(precio);
+    servir("Total del pedido:", cantidad * precio);
+}`,
+  },
   integral: {
     titulo: 'Ejemplo completo',
     entrada: '5',
