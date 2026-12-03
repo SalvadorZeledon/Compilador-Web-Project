@@ -31,6 +31,12 @@ class Quad(NamedTuple):
             return f"{r} = {a1} {op} {a2}"
         if op == 'read':
             return f'{r} = read()'
+        if op == 'array_init':
+            return f'{r} = arreglo[{a1}]'
+        if op == 'array_load':
+            return f'{r} = {a1}[{a2}]'
+        if op == 'array_store':
+            return f'{r}[{a2}] = {a1}'
         if op == 'neg':
             return f"{r} = -{a1}"
         if op == 'itof':
@@ -166,6 +172,9 @@ class IntermediateCodeGenerator:
     def stmt_Declaracion(self, node):
         for var in node.children:
             name = self.bind(var.symbol)
+            if var.kind == 'Arreglo':
+                self.emit('array_init', var.children[0].value.lstrip('0'), None, name)
+                continue
             if var.children:
                 expr = var.children[0]
                 value = self.convert(self.expr(expr), expr.type, node.value)
@@ -277,6 +286,17 @@ class IntermediateCodeGenerator:
             return node.value
         if k == 'Identificador':
             return self.resolve(node)
+        if k == 'Elemento':
+            index = self.expr(node.children[0])
+            result = self.new_temp(node.type)
+            self.emit('array_load', self.resolve(node), index, result)
+            return result
+        if k == 'AsignacionElemento':
+            index, value = node.children
+            offset = self.snapshot(self.expr(index), index.type)
+            source = self.expr(value)
+            self.emit('array_store', source, offset, self.resolve(node))
+            return source
         if k == 'Asignacion':
             child = node.children[0]
             value = self.convert(self.expr(child), child.type, node.type)

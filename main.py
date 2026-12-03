@@ -1,11 +1,10 @@
 """PupusaCode: integración de las cuatro fases del compilador."""
 import argparse
 from pathlib import Path
-from src.lexer import Lexer, Token
-from src.sintactico import Parser
-from src.semantico import SemanticAnalyzer, format_table
-from src.intermedio import IntermediateCodeGenerator, format_code, format_quads
-from src.mips import MipsGenerator
+from src.compilador import compilar
+from src.lexer import Token
+from src.semantico import format_table
+from src.intermedio import format_code, format_quads
 
 
 def location(item):
@@ -21,8 +20,10 @@ def analyze_file(path: Path, args) -> int:
     except (OSError, UnicodeError) as exc:
         print(f'Error de lectura: {exc}')
         return 2
+    resultado = compilar(code, args.fase, args.solo_ir)
     print('=== ANÁLISIS LÉXICO ===')
-    tokens, errors = Lexer(code).tokenize()
+    tokens = resultado.tokens
+    errors = resultado.errores if resultado.fase == 1 else []
     for item in sorted([*tokens, *errors], key=lambda x: (x.line, x.column)):
         if isinstance(item, Token):
             if args.tokens or args.fase == 1:
@@ -42,8 +43,8 @@ def analyze_file(path: Path, args) -> int:
         return 0
 
     print('\n=== ANÁLISIS SINTÁCTICO ===')
-    eof = Token('EOF', '', code.count('\n') + 1, len(code.rsplit('\n', 1)[-1]) + 1)
-    ast, errors = Parser(tokens, eof).parse()
+    ast = resultado.ast
+    errors = resultado.errores if resultado.fase == 2 else []
     for e in errors:
         print(f'[ERROR SINTÁCTICO] {e.message} en Posición: {location(e)}')
     print(f'Errores sintácticos: {len(errors)}')
@@ -60,7 +61,8 @@ def analyze_file(path: Path, args) -> int:
         return 0
 
     print('\n=== ANÁLISIS SEMÁNTICO ===')
-    table, errors = SemanticAnalyzer().analyze(ast)
+    table = resultado.tabla
+    errors = resultado.errores if resultado.fase == 3 else []
     for e in errors:
         print(f'[ERROR SEMÁNTICO] {e.message} en Posición: {location(e)}')
     if not errors:
@@ -81,8 +83,7 @@ def analyze_file(path: Path, args) -> int:
         return 0
 
     print('\n=== CÓDIGO INTERMEDIO (TRES DIRECCIONES) ===')
-    gen = IntermediateCodeGenerator()
-    quads = gen.generate(ast)
+    quads = resultado.quads
     print(format_code(quads))
     if args.cuadruplos:
         print('\n=== CUÁDRUPLOS ===')
@@ -91,7 +92,7 @@ def analyze_file(path: Path, args) -> int:
         print('Resultado: CÓDIGO INTERMEDIO GENERADO')
         return 0
     print('\n=== CÓDIGO MIPS ===')
-    asm = MipsGenerator(quads, gen.types, gen.return_types).generate()
+    asm = resultado.asm
     target = args.salida or path.with_suffix('.asm')
     if target.suffix.lower() != '.asm':
         print('Error: la ruta de salida debe terminar en .asm.')

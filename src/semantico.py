@@ -243,6 +243,9 @@ class SemanticAnalyzer:
 
     def visit_Declaracion(self, node):
         for var in node.children:
+            if var.kind == 'Arreglo':
+                self.declare_array(var, node.value)
+                continue
             symbol = self.declare(var, var.value, 'variable', node.value)
             if var.children:
                 if symbol:
@@ -254,6 +257,19 @@ class SemanticAnalyzer:
                         self.initializing.discard(id(symbol))
                 if symbol and t != ERROR and not assignable(symbol.type, t):
                     self.error(f"Tipos incompatibles: no se puede inicializar '{var.value}' de tipo '{symbol.type}' con '{t}'", var)
+
+    def declare_array(self, node, element_type):
+        if element_type != 'int':
+            self.error('Solo se admiten arreglos de enteros', node)
+        size = node.children[0]
+        digits = size.value.lstrip('0') or '0'
+        if len(digits) > 4 or not 1 <= int(digits) <= 4096:
+            self.error('El tamaño del arreglo debe estar entre 1 y 4096', size)
+            self.declare(node, node.value, 'arreglo', ERROR)
+            return
+        size.type = 'int'
+        node.type = f'int[{int(digits)}]' if element_type == 'int' else ERROR
+        self.declare(node, node.value, 'arreglo', node.type)
 
     def visit_Bloque(self, node):
         self.open_scope(node)
@@ -312,12 +328,40 @@ class SemanticAnalyzer:
 
     def visit_Identificador(self, node):
         symbol = self.variable(node)
-        return symbol.type if symbol else ERROR
+        return self.scalar_type(symbol, node)
+
+    def scalar_type(self, symbol, node):
+        if symbol is None:
+            return ERROR
+        if symbol.category == 'arreglo':
+            self.error(f"El arreglo '{symbol.name}' requiere un índice", node)
+            return ERROR
+        return symbol.type
+
+    def visit_Elemento(self, node):
+        symbol = self.variable(node)
+        index = node.children[0]
+        index_type = self.value_type(index)
+        if index_type not in ('int', ERROR):
+            self.error('El índice debe ser entero', index)
+        if symbol is not None and symbol.category != 'arreglo':
+            self.error(f"'{symbol.name}' no es un arreglo", node)
+            return ERROR
+        return 'int' if symbol and symbol.type != ERROR and index_type == 'int' else ERROR
+
+    def visit_AsignacionElemento(self, node):
+        element_type = self.visit_Elemento(node)
+        value = node.children[1]
+        value_type = self.value_type(value)
+        if value_type not in ('int', ERROR):
+            self.error('El valor del elemento debe ser entero', value)
+        return element_type if value_type == 'int' else ERROR
 
     def visit_Asignacion(self, node):
         symbol = self.variable(node)
+        target_type = self.scalar_type(symbol, node)
         t = self.value_type(node.children[0])
-        if symbol is None or t == ERROR:
+        if target_type == ERROR or t == ERROR:
             return ERROR
         if not assignable(symbol.type, t):
             self.error(f"Tipos incompatibles: no se puede asignar '{t}' a '{symbol.name}' de tipo '{symbol.type}'", node)

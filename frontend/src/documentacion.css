@@ -1,0 +1,86 @@
+.documento-guia { scroll-behavior: smooth; }
+
+.pagina-documentacion { --alto-encabezado-guia: 107px; }
+.pagina-documentacion > .encabezado {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--linea);
+  background: #141612;
+}
+
+.pagina-documentacion > h1 {
+  margin: 10px 0 6px;
+  font-size: clamp(1.75rem, 1.25rem + 2vw, 2.75rem);
+  line-height: 1.15;
+}
+
+.introduccion { margin: 0 0 24px; color: #babdac; }
+
+.guia {
+  display: grid;
+  grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.indice, .referencia {
+  background: #1c2018;
+  border: 1px solid var(--linea);
+  border-radius: 12px;
+}
+
+.indice {
+  position: sticky;
+  top: calc(var(--alto-encabezado-guia) + 16px);
+  max-height: max(3rem, calc(100dvh - var(--alto-encabezado-guia) - 32px));
+  overflow: auto;
+  padding: 14px;
+}
+.indice h2 { margin: 0 0 6px; font-size: 1rem; }
+.indice ul { list-style: none; padding: 0; margin: 0; }
+.indice a { display: block; padding: 6px 0; color: var(--acento); text-underline-offset: 3px; }
+
+.referencia { padding: clamp(14px, 3vw, 28px); line-height: 1.65; }
+.referencia section { scroll-margin-top: calc(var(--alto-encabezado-guia) + 16px); }
+.referencia section + section { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--linea); }
+.referencia h2 { margin: 0 0 8px; line-height: 1.25; }
+.referencia p, .referencia ul { margin-block: 8px 12px; }
+.referencia section > :last-child { margin-bottom: 0; }
+.referencia code { font-family: var(--monoespaciada); color: var(--acento); }
+.referencia pre { max-height: none; border: 1px solid var(--linea); border-radius: 8px; }
+.referencia pre code { color: inherit; }
+.comparacion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-block-start: 12px;
+}
+.comparacion figure { min-width: 0; margin: 0; }
+.comparacion figcaption {
+  margin-block-end: 6px;
+  color: var(--acento);
+  font-weight: 700;
+}
+.probar-ejemplo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 10px;
+  padding-inline: 12px;
+  border: 1px solid #78845d;
+  border-radius: 8px;
+  background: #24291b;
+  color: var(--acento);
+  font-weight: 700;
+  text-decoration: none;
+}
+.probar-ejemplo:hover { border-color: var(--acento); background: #343c24; }
+.referencia table { width: 100%; border-collapse: collapse; }
+.referencia th, .referencia td { padding: 8px; border-bottom: 1px solid var(--linea); text-align: left; overflow-wrap: anywhere; }
+.referencia td { vertical-align: top; }
+
+@media (max-width: 740px) {
+  .guia { grid-template-columns: minmax(0, 1fr); }
+  .indice { position: static; max-height: none; }
+}

@@ -24,6 +24,7 @@ RUNTIME_ERRORS = {
     '__err_stack': "[ERROR DE EJECUCION] Desbordamiento de pila: mas de 1000 llamadas anidadas",
 }
 MAX_DEPTH = 1000
+ARRAY_INDEX_ERROR = "[ERROR DE EJECUCION] Indice de arreglo fuera de rango"
 
 
 def is_literal(op: str) -> bool:
@@ -44,6 +45,13 @@ class MipsGenerator:
         self.types = types
         self.return_types = return_types
         self.globals = {n: t for n, t in types[''].items() if not self.is_temp(n)}
+        self.array_sizes = {
+            name: int(type_[4:-1])
+            for scope in types.values()
+            for name, type_ in scope.items()
+            if type_.startswith('int[')
+        }
+        self.check_array_indices = any(q.op in ('array_load', 'array_store') for q in code)
         self.data: List[str] = []
         self.text: List[str] = []
         self.strings: Dict[str, str] = {}      # literal -> etiqueta
@@ -115,14 +123,44 @@ class MipsGenerator:
     def store_double(self, freg: str, name: str):
         self.emit(f"s.d {freg}, {self.address(name)}")
 
+    def storage_size(self, name: str) -> int:
+        if name in self.array_sizes:
+            return 8 * ((self.array_sizes[name] + 1) // 2)
+        return 8
+
+    def array_base(self, name: str):
+        if name not in self.slots:
+            self.emit(f'la $t2, g_{name}')
+        else:
+            self.emit(f'li $t2, {self.slots[name]}')
+            self.emit('addu $t2, $fp, $t2')
+
+    def array_element(self, name: str, index: str):
+        self.load_word(index, '$t0')
+        self.emit('bltz $t0, __err_index')
+        self.emit(f'li $t1, {self.array_sizes[name]}')
+        self.emit('bge $t0, $t1, __err_index')
+        self.array_base(name)
+        self.emit('sll $t0, $t0, 2')
+        self.emit('addu $t2, $t2, $t0')
+
+    def reserve_frame(self, size: int, suffix: str = ''):
+        if size <= 32768:
+            self.emit(f'addi $sp, $sp, -{size}{suffix}')
+        else:
+            self.emit(f'li $t9, {size}')
+            self.emit(f'subu $sp, $sp, $t9{suffix}')
+
     # ---------- estructura del programa ----------
     def generate(self) -> str:
-        # Variables globales: 8 bytes cada una, alineadas para los double.
+        # Los escalares y los arreglos empiezan alineados a 8 bytes.
         for name in self.globals:
-            self.data += [".align 3", f"g_{name}: .space 8"]
+            self.data += [".align 3", f"g_{name}: .space {self.storage_size(name)}"]
         self.data += [".align 2", "__depth: .word 0"]
         for lbl, msg in RUNTIME_ERRORS.items():
             self.data.append(f"{lbl}_msg: .asciiz \"{msg}\"")
+        if self.check_array_indices:
+            self.data.append(f'__err_index_msg: .asciiz "{ARRAY_INDEX_ERROR}"')
 
         self.text += [".text", ".globl main", "main:"]
         self.emit("li $t0, -8")
@@ -132,6 +170,10 @@ class MipsGenerator:
         for name, quads in segments:
             self.segment(name, quads)
         self.runtime()
+        if self.check_array_indices:
+            self.label('__err_index')
+            self.emit('la $a0, __err_index_msg')
+            self.emit('j __error')
         return "\n".join([".data"] + self.data + [""] + self.text) + "\n"
 
     def split_segments(self):
@@ -158,9 +200,10 @@ class MipsGenerator:
         for k, p in enumerate(params):
             self.slots[p] = 16 + 8 * (n - 1 - k)        # los pushea el llamador
         locals_ = [x for x in local_names if x not in self.slots]
-        for i, x in enumerate(locals_):
-            self.slots[x] = -8 * (i + 1)
-        frame_size = 8 * len(locals_)
+        frame_size = 0
+        for local in locals_:
+            frame_size += self.storage_size(local)
+            self.slots[local] = -frame_size
 
         for q in quads:
             self.text.append(f"    # {q}")
@@ -170,7 +213,7 @@ class MipsGenerator:
                 self.epilogue(name)
             else:
                 if not name and frame_size and q is quads[0]:
-                    self.emit(f"addi $sp, $sp, -{frame_size}   # temporales del codigo global")
+                    self.reserve_frame(frame_size, '   # temporales del codigo global')
                 self.translate(q)
 
     def prologue(self, name: str, frame_size: int):
@@ -180,7 +223,7 @@ class MipsGenerator:
         self.emit("sw $fp, 0($sp)")
         self.emit("move $fp, $sp")
         if frame_size:
-            self.emit(f"addi $sp, $sp, -{frame_size}")
+            self.reserve_frame(frame_size)
         self.emit("lw $t0, __depth")
         self.emit("addi $t0, $t0, 1")
         self.emit("sw $t0, __depth")
@@ -215,6 +258,23 @@ class MipsGenerator:
             else:
                 self.load_word(q.arg1, "$t0")
                 self.store_word("$t0", q.result)
+        elif op == 'array_init':
+            loop = self.unique('__array_zero_')
+            self.array_base(q.result)
+            self.emit(f'li $t0, {q.arg1}')
+            self.label(loop)
+            self.emit('sw $zero, 0($t2)')
+            self.emit('addiu $t2, $t2, 4')
+            self.emit('addiu $t0, $t0, -1')
+            self.emit(f'bgtz $t0, {loop}')
+        elif op == 'array_load':
+            self.array_element(q.arg1, q.arg2)
+            self.emit('lw $t0, 0($t2)')
+            self.store_word('$t0', q.result)
+        elif op == 'array_store':
+            self.array_element(q.result, q.arg2)
+            self.load_word(q.arg1, '$t0')
+            self.emit('sw $t0, 0($t2)')
         elif op in ('%', '+', '-', '*', '/', '<', '>', '<=', '>=', '==', '!='):
             self.binary(q)
         elif op == 'itof':
