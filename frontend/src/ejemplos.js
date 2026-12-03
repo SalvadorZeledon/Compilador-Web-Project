@@ -1,4 +1,14 @@
 export const ejemplos = {
+  flujo: {
+    titulo: 'Cuenta de pupusas · Flujo',
+    codigo: `comal {
+    queso cantidad;
+    servir("Cantidad:");
+    pedir(cantidad);
+    queso total = cantidad * 2;
+    servir("Total:", total);
+}`,
+  },
   inicio: {
     titulo: 'Primer programa',
     codigo: `comal {

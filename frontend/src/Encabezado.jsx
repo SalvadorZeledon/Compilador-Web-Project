@@ -13,9 +13,10 @@ export default function Encabezado({ pagina, ejemplo, ref }) {
         {consola ? <h1>{marca}</h1> : marca}
         <nav className="navegacion" aria-label="Navegación principal">
           <a href={base} aria-current={consola ? 'page' : undefined}>Consola</a>
-          <a href={base + 'documentacion/'} aria-current={consola ? undefined : 'page'}>
+          <a href={base + 'documentacion/'} aria-current={pagina === 'documentacion' ? 'page' : undefined}>
             Documentación
           </a>
+          <a href={base + 'flujo/'} aria-current={pagina === 'flujo' ? 'page' : undefined}>Flujo</a>
         </nav>
       </div>
       {ejemplo ? (

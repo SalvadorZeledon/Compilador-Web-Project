@@ -13,6 +13,7 @@ export default defineConfig({
       input: [
         fileURLToPath(new URL('./index.html', import.meta.url)),
         fileURLToPath(new URL('./documentacion/index.html', import.meta.url)),
+        fileURLToPath(new URL('./flujo/index.html', import.meta.url)),
       ],
     },
   },
